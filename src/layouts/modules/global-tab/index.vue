@@ -75,7 +75,7 @@ function scrollByClientX(clientX: number) {
 // Convert vertical wheel delta into horizontal tab scroll
 function handleWheel(e: WheelEvent) {
   const bs = bsScroll.value?.instance;
-  if (!bs) return;
+  if (!bs || e.ctrlKey || e.metaKey || !e.deltaY) return;
   // Do not intercept when there is no horizontal scroll space, keep native vertical scrolling
   if (bs.maxScrollX === 0) return;
   e.preventDefault();

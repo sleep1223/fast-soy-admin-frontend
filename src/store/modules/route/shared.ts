@@ -43,45 +43,18 @@ function filterAuthRouteByRoles(route: ElegantConstRoute, roles: string[]): Eleg
   return hasPermission || isEmptyRoles ? [filterRoute] : [];
 }
 
-/**
- * Filter routes by `isDev` of meta
- *
- * The route with `meta.isDev` set to true is only loaded in the development environment
- *
- * @param routes Auth routes
- */
-export function filterRoutesByDev(routes: ElegantConstRoute[]) {
-  // in the development environment, all routes are loaded
-  if (isDev) {
-    return routes;
-  }
+/** Remove dev-only subtrees before registering routes and building menus. */
+export function filterRoutesByDev(routes: ElegantConstRoute[], development = isDev): ElegantConstRoute[] {
+  if (development) return routes;
 
-  return routes.flatMap(route => filterRouteByDev(route));
-}
+  return routes.flatMap(route => {
+    if (route.meta?.isDev) return [];
+    // Dynamic menus can represent a leaf with an empty children array.
+    if (!route.children?.length) return [route];
 
-/**
- * Filter route by `isDev` of meta
- *
- * @param route Auth route
- */
-function filterRouteByDev(route: ElegantConstRoute): ElegantConstRoute[] {
-  // exclude the route configured with `meta.isDev` outside the development environment
-  if (route.meta?.isDev) {
-    return [];
-  }
-
-  const filterRoute = { ...route };
-
-  if (filterRoute.children?.length) {
-    filterRoute.children = filterRoute.children.flatMap(item => filterRouteByDev(item));
-  }
-
-  // Exclude the route if it has no children after filtering
-  if (filterRoute.children?.length === 0) {
-    return [];
-  }
-
-  return [filterRoute];
+    const children = filterRoutesByDev(route.children, development);
+    return children.length ? [{ ...route, children }] : [];
+  });
 }
 
 /**

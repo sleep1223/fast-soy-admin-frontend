@@ -301,7 +301,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
 
     if (authRouteMode.value === 'static') {
       const { authRoutes: staticAuthRoutes } = createStaticRoutes();
-      return isRouteExistByRouteName(routeName, staticAuthRoutes);
+      return isRouteExistByRouteName(routeName, filterRoutesByDev(staticAuthRoutes));
     }
 
     const { data } = await fetchIsRouteExist(routeName);

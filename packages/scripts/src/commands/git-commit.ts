@@ -47,6 +47,7 @@ export async function gitCommit(lang: Lang = 'en-us') {
     if (error.code === 'ERR_USE_AFTER_CLOSE') {
       process.exit(0);
     }
+    throw error;
   };
   process.on('uncaughtException', errorHandler);
 
@@ -72,7 +73,8 @@ export async function gitCommit(lang: Lang = 'en-us') {
         message: gitCommitMessages.description
       }
     ]);
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && !('code' in error && error.code === 'ERR_USE_AFTER_CLOSE')) throw error;
     process.exit(0);
   } finally {
     process.off('uncaughtException', errorHandler);
